@@ -1,0 +1,60 @@
+{% extends 'customer/base.html' %}
+{% load static %}
+
+{% block content%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Process Customer Order</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .recipe-box {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+    <h2>Select Recipes for Customer</h2>
+    <form id="orderForm" method="post">
+        {% csrf_token %}
+        {% for recipe in recipes %}
+        <div class="form-check recipe-box">
+            <input class="form-check-input recipe-checkbox" type="checkbox" value="{{ recipe.id }}" data-price="{{ recipe.price }}" name="recipes">
+            <label class="form-check-label">
+                {{ recipe.name }} - {{ recipe.price }} Tsh
+            </label>
+        </div>
+        {% empty %}
+        <p>No available recipes.</p>
+        {% endfor %}
+        
+        <h4>Total Price: <span id="totalPrice">0</span> Tsh</h4>
+        
+        <button type="submit" class="btn btn-success mt-3">Confirm and Generate Ticket</button>
+    </form>
+</div>
+
+<script>
+    const checkboxes = document.querySelectorAll('.recipe-checkbox');
+    const totalPriceElement = document.getElementById('totalPrice');
+
+    function calculateTotal() {
+        let total = 0;
+        checkboxes.forEach(cb => {
+            if (cb.checked) {
+                total += parseFloat(cb.dataset.price);
+            }
+        });
+        totalPriceElement.innerText = total;
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', calculateTotal));
+</script>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,54 @@
+{% extends 'customer/base.html' %}
+{% block content %}
+<div class="container mt-5 col-md-8">
+    <h3 class="mb-4">Register New Staff</h3>
+    <form method="POST" class="mb-5">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label>Username</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>Role</label>
+                <select name="role" class="form-select" required>
+                    <option value="">-- Select Role --</option>
+                    <option value="waiter">Waiter</option>
+                    <option value="cashier">Cashier</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Register</button>
+    </form>
+
+    <h4 class="mb-3">Registered Staff</h4>
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>Role</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for staff in staff_members %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ staff.user.username }}</td>
+                <td>{{ staff.role|title }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="text-center">No staff registered yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

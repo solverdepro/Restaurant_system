@@ -1,0 +1,23 @@
+{% extends 'customer/base.html' %}
+{% load static %}
+
+{% block content%}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Ticket</title>
+</head>
+<body>
+    <h2>Order Ticket</h2>
+    <p><strong>Cashier:</strong> {{ order.cashier.username }}</p>
+    <p><strong>Time:</strong> {{ order.created_at }}</p>
+    <ul>
+        {% for recipe in order.recipes.all %}
+            <li>{{ recipe.name }} - {{ recipe.price }} Tsh</li>
+        {% endfor %}
+    </ul>
+    <h4>Total: {{ order.total_price }} Tsh</h4>
+    {% endblock %}
+
+</body>
+</html>
