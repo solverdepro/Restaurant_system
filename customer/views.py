@@ -4,12 +4,13 @@ from django.contrib.auth.hashers import make_password
 from .models import Recipe,Profile
 from django.utils.timezone import now,timedelta
 from django.utils import timezone
-from .models import CreateOrder,Recipe,InventoryItem
+from .models import CreateOrder,Recipe,Ingredients,RecipeIngredient
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.contrib.auth import authenticate, login
 from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
+from django.db import transaction
 
 # Create your views here.
 def home(request):
@@ -17,7 +18,7 @@ def home(request):
 
 #add recipe by admin in the database
 def add_recipe(request):
-    stock_items = InventoryItem.objects.all()
+    ingredients = Ingredients.objects.all()
 
     if request.method == 'POST':
         name = request.POST.get('name')
@@ -25,22 +26,29 @@ def add_recipe(request):
 
         if name and price:
             Recipe.objects.create(name=name, price=price)
+        # Get selected ingredients data
+        ingredient_ids = request.POST.getlist('ingredient_id')
+        quantities = request.POST.getlist('quantity_used')
+        units = request.POST.getlist('unit')
 
-            selected_ingredients = request.POST.getlist('ingredients')
+        # Use transaction to ensure atomic save
+        with transaction.atomic():
+            for i, ing_id in enumerate(ingredient_ids):
+                if ing_id:
+                    ingredient = Ingredients.objects.get(id=ing_id)
+                    qty = quantities[i]
+                    unit = units[i]
+                    RecipeIngredient.objects.create(
+                        recipe=recipe,
+                        ingredient=ingredient,
+                        quantity_used=qty,
+                        unit=unit
+                    )
 
-        for ing_id in selected_ingredients:
-            ingredient = stock_items.objects.get(id=ing_id)
-            qty = request.POST.get(f'quantity_{ing_id}')
-            if qty:
-                RecipeIngredient.objects.create(
-                    recipe=recipe,
-                    ingredient=ingredient,
-                    quantity_per_order=qty
-                )
 
-
+        return redirect('admin_dashboard')
     recipes = Recipe.objects.all()
-    return render(request, 'customer/add_recipe.html', {'recipes': recipes,'stock_items': stock_items})
+    return render(request, 'customer/add_recipe.html', {'recipes': recipes,'ingredients': ingredients})
 
 #delete recipe if it is no longer provided in that restaurant
 def delete_recipe(request, recipe_id):

@@ -1,21 +1,17 @@
 from django.db import models
 from django.contrib.auth.models import User
 import uuid
-from inventory.models import InventoryItem  # To use in RecipeIngredient
+from inventory.models import Ingredients  # To use in RecipeIngredient
 
 # Meal or Recipe offered by the restaurant
 class Recipe(models.Model):
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.BooleanField(default=False)
-    ingredient = models.CharField(max_length=100, blank=True, null=True)
-    quantity_per_order = models.DecimalField(max_digits=10, decimal_places=2,blank=True, null=True)
-    unit = models.CharField(max_length=100, blank=True,null=True)
-
-
+    ingredients = models.ManyToManyField(Ingredients, through='RecipeIngredient')
+    
     def __str__(self):
         return self.name
-
 
 # Customer Order (when someone places an order)
 class Order(models.Model):
@@ -67,6 +63,12 @@ class CreateOrder(models.Model):
     def __str__(self):
         return f"Order #{self.id} - {self.created_at.strftime('%Y-%m-%d %H:%M')}"
     
+class RecipeIngredient(models.Model):
+    recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE)
+    ingredient = models.ForeignKey(Ingredients, on_delete=models.CASCADE)
+    quantity_used = models.DecimalField(max_digits=10, decimal_places=2)  # amount used for that recipe
+    unit = models.CharField(max_length=50)  # unit for the quantity used (can differ from stock unit if needed)
 
-    
+    def __str__(self):
+        return f"{self.quantity_used} {self.unit} of {self.ingredient.name} for {self.recipe.name}"
 

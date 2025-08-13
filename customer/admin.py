@@ -1,12 +1,12 @@
 from django.contrib import admin
-from .models import Recipe, Order, OrderItem, OrderTicket
+from .models import Recipe, Order, OrderItem, OrderTicket,RecipeIngredient
 
-# class RecipeIngredientInline(admin.TabularInline):
-#     model = RecipeIngredient
-#     extra = 1
+class RecipeIngredientInline(admin.TabularInline):
+    model = RecipeIngredient
+    extra = 1
 
 class RecipeAdmin(admin.ModelAdmin):
-    # inlines = [RecipeIngredientInline]
+    inlines = [RecipeIngredientInline]
     list_display = ('name', 'price')
 
 class OrderItemInline(admin.TabularInline):

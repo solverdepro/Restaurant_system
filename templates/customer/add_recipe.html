@@ -31,19 +31,16 @@
         <label class="form-label">Price (Tsh)</label>
         <input type="number" name="price" step="0.01" class="form-control" required>
     </div>
-    <!-- <div class="mb-3">
-        <label class="form-label">Ingredient</label>
-        <input type="text" name="ingredient" class="form-control" placeholder="e.g., Rice" required>
-    </div> -->
         <div class="mb-3">
         <label class="form-label">Select Ingredients</label>
-        {% for item in stock_items %}
+        {% for item in ingredients %}
             <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" name="ingredients" value="{{ item.id }}" id="item{{ item.id }}">
                 <label class="form-check-label" for="item{{ item.id }}">
                     {{ item.name }} ({{ item.quantity_available }} {{ item.quantity}} {{ item.unit }} available)
                 </label>
                 <input type="number" step="0.01" name="quantity_{{ item.id }}" placeholder="Qty per order" class="form-control mt-1">
+                <input type="text" placeholder="unit eg. kg,gram,litre,pieces,etc" name="unit" class="form-control mt-1">
             </div>
         {% endfor %}
     </div>
